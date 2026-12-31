@@ -1,0 +1,11 @@
+const assert=require('assert'),{slotsFor}=require('./logic.js');
+const d={id:'D1',leave:[],maxPerDay:40,hours:{mon:[['10:00','13:00']]}};
+const db={appointments:[],blocks:[],settings:{open:'09:00',close:'20:00',slotMinutes:15,bufferMinutes:5,openDays:[1]}};
+const s=slotsFor(d,'2030-01-07',db);
+console.table(s);
+assert.equal(s[1].start,'10:20');assert(s.at(-1).end<='13:00');
+db.appointments.push({doctorId:'D1',date:'2030-01-07',start:'10:00',end:'10:15',status:'booked'});
+assert.equal(slotsFor(d,'2030-01-07',db)[0].status,'booked');
+db.appointments[0].status='cancelled';assert.equal(slotsFor(d,'2030-01-07',db)[0].status,'available');
+d.leave=['2030-01-07'];assert.equal(slotsFor(d,'2030-01-07',db).length,0);
+console.log('All slot tests passed');
